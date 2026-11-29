@@ -66,7 +66,7 @@
       filter: drop-shadow(0 0 25px rgba(253, 203, 110, 0.6));
     }
     .big-icon:active { transform: scale(1.15); }
-    
+
     .key-btn, .btn-global {
       padding: 12px 28px;
       background: linear-gradient(45deg, #fdcb6e, #e17055);
@@ -246,7 +246,7 @@
     <div class="title-gold">Memory 1 of 5 📸</div>
     <div class="subtitle-light">Step 6: Tap photo to continue</div>
     <div class="polaroid-card" onclick="triggerSlowRain('💖'); openStage(7);">
-      <img src="./1.jpg" alt="Memory 1">
+      <img src="./1..jpg" alt="Memory 1">
       <div class="polaroid-caption">Mahi's Sweet Smile ✨</div>
     </div>
   </div>
@@ -256,7 +256,7 @@
     <div class="title-gold">Memory 2 of 5 📸</div>
     <div class="subtitle-light">Step 7: Tap photo to continue</div>
     <div class="polaroid-card" onclick="triggerSlowRain('🌸'); openStage(8);">
-      <img src="./2.jpg" alt="Memory 2">
+      <img src="./2..jpg" alt="Memory 2">
       <div class="polaroid-caption">Precious Memories 🌸</div>
     </div>
   </div>
@@ -266,7 +266,7 @@
     <div class="title-gold">Memory 3 of 5 📸</div>
     <div class="subtitle-light">Step 8: Tap photo to continue</div>
     <div class="polaroid-card" onclick="triggerSlowRain('💫'); openStage(9);">
-      <img src="./3.jpg" alt="Memory 3">
+      <img src="./3..jpg" alt="Memory 3">
       <div class="polaroid-caption">Wonderful Friend 💖</div>
     </div>
   </div>
@@ -276,7 +276,7 @@
     <div class="title-gold">Memory 4 of 5 📸</div>
     <div class="subtitle-light">Step 9: Tap photo to continue</div>
     <div class="polaroid-card" onclick="triggerSlowRain('🌟'); openStage(10);">
-      <img src="./4.jpg" alt="Memory 4">
+      <img src="./4..jpg" alt="Memory 4">
       <div class="polaroid-caption">Beautiful Times 🌟</div>
     </div>
   </div>
@@ -399,112 +399,3 @@
         const gain = audioCtx.createGain();
         osc.type = 'sawtooth';
         osc.frequency.setValueAtTime(180, audioCtx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(30, audioCtx.currentTime + 0.4);
-        gain.gain.setValueAtTime(1.0, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.4);
-      } catch(e) {}
-    }
-
-    function triggerSlowRain(emoji) {
-      playMelodyTone(523.25);
-      for (let i = 0; i < 18; i++) {
-        let el = document.createElement('div');
-        el.className = 'rain-item';
-        el.innerText = emoji;
-        el.style.left = Math.random() * 95 + 'vw';
-        el.style.animationDuration = (Math.random() * 2 + 2.5) + 's';
-        el.style.fontSize = (Math.random() * 15 + 22) + 'px';
-        document.body.appendChild(el);
-        setTimeout(() => { el.remove(); }, 4500);
-      }
-    }
-
-    function openStage(num) {
-      var screens = document.querySelectorAll('.screen');
-      for (var i = 0; i < screens.length; i++) {
-        screens[i].classList.remove('active');
-      }
-      var target = document.getElementById('stage-' + num);
-      if (target) {
-        target.classList.add('active');
-      }
-      if (num === 15) {
-        setTimeout(speakWish, 800);
-      }
-    }
-
-    function openLock() {
-      playMelodyTone(440);
-      var lock = document.getElementById('lockIcon');
-      if (lock) lock.innerText = '🔓';
-      setTimeout(function() { openStage(3); }, 800);
-    }
-
-    var candlesOut = 0;
-    function extinguishCandle(el) {
-      var flame = el.querySelector('.flame-light');
-      if (flame && !flame.classList.contains('off')) {
-        playMelodyTone(587.33);
-        flame.classList.add('off');
-        candlesOut++;
-        if (candlesOut === 4) {
-          triggerSlowRain('🎂');
-          setTimeout(function() { openStage(4); }, 1000);
-        }
-      }
-    }
-
-    var balloonsPopped = 0;
-    function popBalloonReal(el) {
-      if (el.style.display !== 'none') {
-        playRealBalloonPopSound();
-        el.innerText = '💥';
-        setTimeout(function() {
-          el.style.display = 'none';
-        }, 150);
-        balloonsPopped++;
-        if (balloonsPopped === 4) {
-          triggerSlowRain('🎈');
-          setTimeout(function() { openStage(5); }, 1000);
-        }
-      }
-    }
-
-    function revealCrystalWish() {
-      playMelodyTone(783.99);
-      document.getElementById('crystalWishBox').innerText = "✨ May life bless Mahi with endless joy & positivity!";
-      document.getElementById('crystalNextBtn').style.display = 'inline-block';
-    }
-
-    function showNextBtn(id) {
-      document.getElementById(id).style.display = 'inline-block';
-    }
-
-    function launchFireworks() {
-      for (let i = 0; i < 4; i++) {
-        setTimeout(function() {
-          playRocketWhistleSound();
-          var rocket = document.createElement('div');
-          rocket.className = 'rocket-firework';
-          rocket.innerText = '🚀';
-          rocket.style.left = (20 + i * 20) + '%';
-          document.body.appendChild(rocket);
-
-          setTimeout(function() {
-            playLoudBoomSound();
-            rocket.innerText = '🎆';
-            triggerSlowRain('✨');
-            setTimeout(function() { rocket.remove(); }, 500);
-          }, 1000);
-        }, i * 800);
-      }
-      setTimeout(function() {
-        document.getElementById('firecrackerNextBtn').style.display = 'inline-block';
-      }, 4200);
-    }
-
-    function playBirthdayTune
