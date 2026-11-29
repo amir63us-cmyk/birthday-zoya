@@ -14,11 +14,13 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      overflow: hidden;
+      overflow-x: hidden;
+      overflow-y: auto;
       color: #fff;
+      position: relative;
     }
     #particles-canvas {
-      position: absolute;
+      position: fixed;
       top: 0; left: 0; width: 100%; height: 100%;
       pointer-events: none; z-index: 1;
     }
@@ -86,8 +88,8 @@
     }
 
     /* Cake */
-    .cake-container { position: relative; width: 220px; height: 150px; margin: 15px 0; }
-    .candles-list { display: flex; justify-content: center; gap: 14px; position: absolute; top: -20px; width: 100%; z-index: 5; }
+    .cake-container { position: relative; width: 220px; height: 150px; margin: 30px 0 15px; }
+    .candles-list { display: flex; justify-content: center; gap: 14px; position: absolute; top: -25px; width: 100%; z-index: 5; }
     .candle-item { cursor: pointer; display: flex; flex-direction: column; align-items: center; }
     .flame-light { width: 12px; height: 18px; background: linear-gradient(to top, #ff7675, #ffeaa7); border-radius: 50%; box-shadow: 0 0 15px #ffeaa7; }
     .flame-light.off { display: none; }
@@ -142,7 +144,7 @@
     /* Vinyl Gramophone */
     .vinyl-wrapper {
       width: 170px; height: 170px; background: radial-gradient(circle, #222 30%, #111 70%, #000 100%);
-      border-radius: 50%; border: 6px solid #333; display: flex; justify-content: center; align-items: center; margin: 15px 0;
+      border-radius: 50%; border: 6px solid #333; display: flex; justify-content: center; align-items: center; margin: 15px 0; cursor: pointer;
     }
     .vinyl-wrapper.spinning { animation: spin 4s linear infinite; }
     @keyframes spin { 100% { transform: rotate(360deg); } }
@@ -161,11 +163,12 @@
 
     /* Slow Premium Rain */
     .rain-item {
-      position: absolute;
+      position: fixed;
       top: -50px;
       font-size: 28px;
-      animation: fallRainSlow linear forwards;
-      z-index: 5;
+      animation: fallRainSlow 3.5s linear forwards;
+      pointer-events: none;
+      z-index: 20;
     }
     @keyframes fallRainSlow {
       0% { transform: translateY(0) rotate(0deg); opacity: 1; }
@@ -174,10 +177,12 @@
 
     /* Rocket Launch */
     .rocket-firework {
-      position: absolute;
+      position: fixed;
       bottom: 20px;
       font-size: 45px;
       animation: launchRocket 1.2s ease-out forwards;
+      pointer-events: none;
+      z-index: 20;
     }
     @keyframes launchRocket {
       0% { bottom: 20px; transform: scale(1); opacity: 1; }
@@ -208,7 +213,7 @@
   <!-- STAGE 3: Cake & Candles -->
   <div id="stage-3" class="screen">
     <div class="title-gold">Make A Wish 🎂</div>
-    <div class="subtitle-light">Step 3: Blow out all 4 candles</div>
+    <div class="subtitle-light" id="cakeInstruction">Step 3: Blow out all 4 candles</div>
     <div class="cake-container">
       <div class="candles-list">
         <div class="candle-item" onclick="extinguishCandle(this)"><div class="flame-light"></div><div class="candle-stick"></div></div>
@@ -218,18 +223,20 @@
       </div>
       <div class="cake-layer-top"></div><div class="cake-layer-mid"></div><div class="cake-layer-base"></div>
     </div>
+    <button class="btn-global" id="cakeNextBtn" style="display:none;" onclick="openStage(4)">Next Step ➔</button>
   </div>
 
   <!-- STAGE 4: Flying Balloons Pop Challenge -->
   <div id="stage-4" class="screen">
     <div class="title-gold">Pop Flying Balloons 🎈</div>
-    <div class="subtitle-light">Step 4: Tap floating balloons to pop!</div>
+    <div class="subtitle-light" id="balloonStatus">Step 4: Tap floating balloons to pop! (0/4)</div>
     <div class="balloons-area">
       <div class="balloon-item" style="left:12%; animation-delay: 0s;" onclick="popBalloonReal(this)">🎈</div>
       <div class="balloon-item" style="left:35%; animation-delay: 1.2s;" onclick="popBalloonReal(this)">🎈</div>
       <div class="balloon-item" style="left:58%; animation-delay: 0.6s;" onclick="popBalloonReal(this)">🎈</div>
       <div class="balloon-item" style="left:78%; animation-delay: 1.8s;" onclick="popBalloonReal(this)">🎈</div>
     </div>
+    <button class="btn-global" id="balloonNextBtn" style="display:none;" onclick="openStage(5)">Next Step ➔</button>
   </div>
 
   <!-- STAGE 5: Crystal Ball -->
@@ -340,11 +347,174 @@
   </div>
 
   <script>
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    const audioCtx = AudioContextClass ? new AudioContextClass() : null;
+
+    function ensureAudioContext() {
+      try {
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      } catch (e) {}
+    }
+
+    function openStage(stageNum) {
+      ensureAudioContext();
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById('stage-' + stageNum);
+      if (target) {
+        target.classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      if (stageNum === 1) {
+        resetExperience();
+      }
+    }
+
+    function resetExperience() {
+      const lockIcon = document.getElementById('lockIcon');
+      if (lockIcon) lockIcon.textContent = '🔒';
+
+      document.querySelectorAll('.flame-light').forEach(f => f.classList.remove('off'));
+      const cakeNext = document.getElementById('cakeNextBtn');
+      if (cakeNext) cakeNext.style.display = 'none';
+      const cakeInst = document.getElementById('cakeInstruction');
+      if (cakeInst) cakeInst.textContent = 'Step 3: Blow out all 4 candles';
+
+      poppedCount = 0;
+      const balloonStatus = document.getElementById('balloonStatus');
+      if (balloonStatus) balloonStatus.textContent = 'Step 4: Tap floating balloons to pop! (0/4)';
+      const balloonNext = document.getElementById('balloonNextBtn');
+      if (balloonNext) balloonNext.style.display = 'none';
+      document.querySelectorAll('.balloon-item').forEach(b => {
+        b.style.display = '';
+        b.style.pointerEvents = 'auto';
+      });
+
+      wishIndex = 0;
+      const wishBox = document.getElementById('crystalWishBox');
+      if (wishBox) wishBox.textContent = 'Tap crystal ball...';
+      const crystalNext = document.getElementById('crystalNextBtn');
+      if (crystalNext) crystalNext.style.display = 'none';
+
+      const fireNext = document.getElementById('firecrackerNextBtn');
+      if (fireNext) fireNext.style.display = 'none';
+      const roseNext = document.getElementById('roseNextBtn');
+      if (roseNext) roseNext.style.display = 'none';
+      const vinyl = document.getElementById('vinylDisc');
+      if (vinyl) vinyl.classList.remove('spinning');
+    }
+
+    function showNextBtn(btnId) {
+      const btn = document.getElementById(btnId);
+      if (btn) btn.style.display = 'inline-block';
+    }
+
+    function triggerSlowRain(emoji = '✨') {
+      for (let i = 0; i < 12; i++) {
+        setTimeout(() => {
+          const item = document.createElement('div');
+          item.className = 'rain-item';
+          item.textContent = emoji;
+          item.style.left = Math.random() * 92 + 'vw';
+          item.style.fontSize = (22 + Math.random() * 14) + 'px';
+          item.style.animationDuration = (2.8 + Math.random() * 1.8) + 's';
+          document.body.appendChild(item);
+          setTimeout(() => item.remove(), 4800);
+        }, i * 110);
+      }
+    }
+
+    function openLock() {
+      ensureAudioContext();
+      playMelodyTone(523.25, 0.15);
+      setTimeout(() => playMelodyTone(659.25, 0.15), 140);
+      setTimeout(() => playMelodyTone(783.99, 0.25), 280);
+      triggerSlowRain('🔑');
+      const lockIcon = document.getElementById('lockIcon');
+      if (lockIcon) lockIcon.textContent = '🔓';
+      setTimeout(() => openStage(3), 750);
+    }
+
+    function extinguishCandle(candleEl) {
+      ensureAudioContext();
+      const flame = candleEl.querySelector('.flame-light');
+      if (!flame || flame.classList.contains('off')) return;
+      flame.classList.add('off');
+      playMelodyTone(587.33, 0.15);
+
+      const remaining = document.querySelectorAll('#stage-3 .flame-light:not(.off)').length;
+      const inst = document.getElementById('cakeInstruction');
+      if (remaining > 0) {
+        if (inst) inst.textContent = `Step 3: ${remaining} candle(s) left to blow out!`;
+      } else {
+        if (inst) inst.textContent = 'All candles blown! Wish granted ✨';
+        triggerSlowRain('🎂');
+        showNextBtn('cakeNextBtn');
+      }
+    }
+
+    let poppedCount = 0;
+    function popBalloonReal(balloonEl) {
+      ensureAudioContext();
+      playRealBalloonPopSound();
+      balloonEl.style.pointerEvents = 'none';
+      balloonEl.style.display = 'none';
+      poppedCount++;
+
+      const status = document.getElementById('balloonStatus');
+      if (status) {
+        status.textContent = `Step 4: Tap floating balloons to pop! (${poppedCount}/4)`;
+      }
+      if (poppedCount >= 4) {
+        if (status) status.textContent = 'Awesome! All balloons popped 🎉';
+        triggerSlowRain('🎈');
+        showNextBtn('balloonNextBtn');
+      }
+    }
+
+    const crystalWishes = [
+      "May every smile on your face stay forever, Mahi! ✨",
+      "Wishing you endless joy, peace, and big dreams coming true! 🌟",
+      "May your days be as bright and special as your heart! 💖"
+    ];
+    let wishIndex = 0;
+    function revealCrystalWish() {
+      ensureAudioContext();
+      playMelodyTone(698.46, 0.2);
+      const box = document.getElementById('crystalWishBox');
+      if (box) {
+        box.textContent = crystalWishes[wishIndex % crystalWishes.length];
+        wishIndex++;
+      }
+      showNextBtn('crystalNextBtn');
+    }
+
+    function launchFireworks() {
+      ensureAudioContext();
+      const emojis = ['🚀', '🎆', '🎇'];
+      for (let i = 0; i < 3; i++) {
+        setTimeout(() => {
+          const rocket = document.createElement('div');
+          rocket.className = 'rocket-firework';
+          rocket.textContent = emojis[i % emojis.length];
+          rocket.style.left = (20 + i * 28) + 'vw';
+          document.body.appendChild(rocket);
+          playRocketWhistleSound();
+          setTimeout(() => {
+            playLoudBoomSound();
+            triggerSlowRain('🎇');
+          }, 850);
+          setTimeout(() => rocket.remove(), 1400);
+        }, i * 350);
+      }
+      showNextBtn('firecrackerNextBtn');
+    }
 
     function playMelodyTone(freq, duration = 0.2) {
       try {
-        if (audioCtx.state === 'suspended') audioCtx.resume();
+        if (!audioCtx) return;
+        ensureAudioContext();
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = 'sine';
@@ -355,47 +525,140 @@
         gain.connect(audioCtx.destination);
         osc.start();
         osc.stop(audioCtx.currentTime + duration);
-      } catch(e) {}
+      } catch (e) {}
     }
 
     function playRealBalloonPopSound() {
       try {
-        if (audioCtx.state === 'suspended') audioCtx.resume();
+        if (!audioCtx) return;
+        ensureAudioContext();
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = 'square';
         osc.frequency.setValueAtTime(140, audioCtx.currentTime);
         osc.frequency.exponentialRampToValueAtTime(25, audioCtx.currentTime + 0.12);
-        gain.gain.setValueAtTime(0.9, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.4, audioCtx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.12);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
         osc.start();
         osc.stop(audioCtx.currentTime + 0.12);
-      } catch(e) {}
+      } catch (e) {}
     }
 
     function playRocketWhistleSound() {
       try {
-        if (audioCtx.state === 'suspended') audioCtx.resume();
+        if (!audioCtx) return;
+        ensureAudioContext();
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = 'sine';
         osc.frequency.setValueAtTime(400, audioCtx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(1600, audioCtx.currentTime + 1.0);
-        gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 1.0);
+        osc.frequency.exponentialRampToValueAtTime(1600, audioCtx.currentTime + 0.9);
+        gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.9);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
         osc.start();
-        osc.stop(audioCtx.currentTime + 1.0);
-      } catch(e) {}
+        osc.stop(audioCtx.currentTime + 0.9);
+      } catch (e) {}
     }
 
     function playLoudBoomSound() {
       try {
-        if (audioCtx.state === 'suspended') audioCtx.resume();
+        if (!audioCtx) return;
+        ensureAudioContext();
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = 'sawtooth';
         osc.frequency.setValueAtTime(180, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + 0.35);
+        gain.gain.setValueAtTime(0.35, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.35);
+      } catch (e) {}
+    }
+
+    function playBirthdayTune() {
+      const vinyl = document.getElementById('vinylDisc');
+      if (vinyl) vinyl.classList.add('spinning');
+
+      const notes = [
+        [261.63, 0.25], [261.63, 0.25], [293.66, 0.45], [261.63, 0.45],
+        [349.23, 0.45], [329.63, 0.75],
+        [261.63, 0.25], [261.63, 0.25], [293.66, 0.45], [261.63, 0.45],
+        [392.00, 0.45], [349.23, 0.75]
+      ];
+      let timeOffset = 0;
+      notes.forEach(([freq, dur]) => {
+        setTimeout(() => playMelodyTone(freq, dur), timeOffset * 1000);
+        timeOffset += dur + 0.05;
+      });
+    }
+
+    function speakWish() {
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const msg = new SpeechSynthesisUtterance(
+            "Happy Birthday Mahi! Aapki zindagi hamesha khushiyon aur muskurahat se bhari rahe. Amir ki taraf se dil se bahut bahut badhai!"
+          );
+          msg.rate = 0.98;
+          msg.pitch = 1.05;
+          window.speechSynthesis.speak(msg);
+        }
+      } catch (e) {}
+    }
+
+    const canvas = document.getElementById('particles-canvas');
+    const ctx = canvas ? canvas.getContext('2d') : null;
+    let sparkles = [];
+
+    function resizeCanvas() {
+      if (!canvas) return;
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    function initSparkles() {
+      if (!canvas) return;
+      sparkles = Array.from({ length: 35 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2.2 + 0.8,
+        vy: Math.random() * 0.6 + 0.2,
+        alpha: Math.random() * 0.7 + 0.2
+      }));
+    }
+
+    function drawSparkles() {
+      if (!ctx || !canvas) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      sparkles.forEach(s => {
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 245, 200, ${s.alpha})`;
+        ctx.fill();
+        s.y -= s.vy;
+        if (s.y < -10) {
+          s.y = canvas.height + 10;
+          s.x = Math.random() * canvas.width;
+        }
+      });
+      requestAnimationFrame(drawSparkles);
+    }
+
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      initSparkles();
+    });
+
+    resizeCanvas();
+    initSparkles();
+    drawSparkles();
+  </script>
+</body>
+</html>
